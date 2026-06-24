@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Treino de História - 5ª Série</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f5f7fb;
+      color: #222;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    .topbar {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      height: 14px;
+      background: #e5e9f2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: #58cc02;
+      transition: width 0.3s ease;
+    }
+
+    .card {
+      background: white;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      flex: 1;
+    }
+
+    .theme {
+      display: inline-block;
+      background: #eaf7df;
+      color: #327800;
+      font-weight: bold;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .question {
+      font-size: 24px;
+      line-height: 1.3;
+      font-weight: bold;
+      margin-bottom: 22px;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option {
+      border: 2px solid #d9dce5;
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+      font-size: 17px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .option:hover {
+      background: #f0f6ff;
+      border-color: #84b6f4;
+    }
+
+    .option.correct {
+      background: #d7f8c4;
+      border-color: #58cc02;
+    }
+
+    .option.wrong {
+      background: #ffdada;
+      border-color: #ff4b4b;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      display: none;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: #e6f8d9;
+      border: 2px solid #58cc02;
+    }
+
+    .feedback.bad {
+      display: block;
+      background: #ffe1e1;
+      border: 2px solid #ff4b4b;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button.main {
+      border: none;
+      background: #58cc02;
+      color: white;
+      font-weight: bold;
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-size: 17px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #3c9b00;
+    }
+
+    button.secondary {
+      border: none;
+      background: #e5e9f2;
+      color: #333;
+      font-weight: bold;
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .start, .result {
+      text-align: center;
+      padding: 28px 18px;
+    }
+
+    .start h1, .result h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .start p, .result p {
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .review {
+      margin-top: 22px;
+      text-align: left;
+    }
+
+    .review-item {
+      background: #f7f9fc;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border-left: 5px solid #ff4b4b;
+    }
+
+    .small {
+      font-size: 14px;
+      color: #555;
+    }
+
+    @media (max-width: 520px) {
+      .question {
+        font-size: 21px;
+      }
+
+      .option {
+        font-size: 16px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      button.main, button.secondary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <div class="topbar">
+      <div class="stats">
+        <div>📚 História</div>
+        <div>❤️ Vidas: <span id="lives">5</span></div>
+        <div>🔥 Sequência: <span id="streak">0</span></div>
+        <div>⭐ XP: <span id="xp">0</span></div>
+      </div>
+      <div class="progress-wrap">
+        <div id="progress" class="progress"></div>
+      </div>
+    </div>
+
+    <div id="startScreen" class="card start">
+      <h1>Treino de História</h1>
+      <p>
+        Simulado com 50 questões sobre:
+        <br><br>
+        <strong>O poder fragmentado</strong><br>
+        <strong>Como os feudos se organizavam</strong><br>
+        <strong>A Magna Carta</strong><br>
+        <strong>A história do povo Hebreu</strong>
+      </p>
+      <button class="main" onclick="startGame()">Começar teste</button>
+    </div>
+
+    <div id="quizScreen" class="card hidden">
+      <div id="theme" class="theme"></div>
+      <div id="question" class="question"></div>
+      <div id="options" class="options"></div>
+
+      <div id="feedback" class="feedback"></div>
+
+      <div class="actions">
+        <button class="secondary" onclick="restartGame()">Reiniciar</button>
+        <button id="nextBtn" class="main" onclick="nextQuestion()" disabled>Continuar</button>
+      </div>
+    </div>
+
+    <div id="resultScreen" class="card result hidden">
+      <h1>Resultado</h1>
+      <p id="finalScore"></p>
+      <p id="finalMessage"></p>
+      <button class="main" onclick="restartGame()">Refazer teste</button>
+
+      <div id="review" class="review"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const questions = [
+      {
+        theme: "O poder fragmentado",
+        q: "Na Idade Média, dizer que o poder era fragmentado significa que:",
+        options: [
+          "O rei controlava todos os feudos diretamente",
+          "O poder estava dividido entre vários senhores locais",
+          "Não existiam reis na Europa",
+          "Todos os camponeses escolhiam seus governantes"
+        ],
+        answer: 1,
+        exp: "O poder era dividido entre reis, nobres e senhores feudais, que mandavam em seus próprios territórios."
+      },
+      {
+        theme: "O poder fragmentado",
+        q: "Quem exercia grande poder dentro de suas terras durante o feudalismo?",
+        options: [
+          "Os senhores feudais",
+          "Os escravos romanos",
+          "Os comerciantes industriais",
+          "Os presidentes eleitos"
+        ],
+        answer: 0,
+        exp: "Os senhores feudais controlavam a terra, cobravam obrigações e tinham autoridade local."
+      },
+      {
+        theme: "O poder fragmentado",
+        q: "Por que o rei tinha poder limitado em muitos lugares da Europa medieval?",
+        options: [
+          "Porque todos os reis eram pobres",
+          "Porque os senhores feudais tinham força militar e controle local",
+          "Porque a Igreja proibia qualquer rei de governar",
+          "Porque não havia terras para governar"
+        ],
+        answer: 1,
+        exp: "Muitos nobres tinham exércitos, castelos e autonomia sobre seus feudos."
+      },
+      {
+        theme: "O poder fragmentado",
+        q: "A relação entre suserano e vassalo era baseada principalmente em:",
+        options: [
+          "Voto popular",
+          "Contrato de trabalho moderno",
+          "Fidelidade, proteção e concessão de terras",
+          "Comércio marítimo"
+        ],
+        answer: 2,
+        exp: "O suserano concedia benefícios, como terras, e o vassalo prometia fidelidade e apoio militar."
+      },
+      {
+        theme: "O poder fragmentado",
+        q: "No sistema feudal, o vassalo devia ao suserano:",
+        options: [
+          "Apoio e fidelidade",
+          "Pagamento de salário mensal",
+          "Eleição direta",
+          "Construção de fábricas"
+        ],
+        answer: 0,
+        exp: "O vassalo jurava fidelidade e podia prestar apoio militar ao suserano."
+      },
+      {
+        theme: "O poder fragmentado",
+        q: "A fragmentação do poder dificultava principalmente:",
+        options: [
+          "A autonomia dos feudos",
+          "A concentração de autoridade em um único governo central",
+          "A produção agrícola",
+          "A existência de castelos"
+        ],
+        answer: 1,
+        exp: "Como muitos senhores tinham poder próprio, era difícil formar um governo central forte."
+      },
+      {
+        theme: "O poder fragmentado",
+        q: "Qual construção simbolizava o poder militar dos senhores feudais?",
+        options: [
+          "A pirâmide",
+          "O castelo",
+          "A fábrica",
+          "O teatro grego"
+        ],
+        answer: 1,
+        exp: "Os castelos serviam como residência, defesa e símbolo de poder dos nobres."
+      },
+      {
+        theme: "O poder fragmentado",
+        q: "A nobreza feudal tinha como uma de suas funções:",
+        options: [
+          "Trabalhar como serva na lavoura",
+          "Proteger militarmente as terras",
+          "Produzir livros em massa",
+          "Organizar eleições nacionais"
+        ],
+        answer: 1,
+        exp: "A nobreza estava ligada à guerra, à proteção e ao controle das terras."
+      },
+      {
+        theme: "O poder fragmentado",
+        q: "A Igreja, na Idade Média, também era poderosa porque:",
+        options: [
+          "Influenciava a religião, a cultura e a política",
+          "Não possuía terras",
+          "Era formada apenas por soldados",
+          "Defendia o fim de todos os reis"
+        ],
+        answer: 0,
+        exp: "A Igreja tinha influência religiosa, cultural, política e econômica."
+      },
+      {
+        theme: "O poder fragmentado",
+        q: "Uma característica do poder político medieval era:",
+        options: [
+          "Centralização total nas mãos do povo",
+          "Fragmentação entre diferentes autoridades",
+          "Ausência de religião",
+          "Controle das fábricas pelo Estado"
+        ],
+        answer: 1,
+        exp: "O poder medieval era dividido entre diferentes autoridades locais e religiosas."
+      },
+      {
+        theme: "O poder fragmentado",
+        q: "A descentralização do poder na Idade Média estava ligada:",
+        options: [
+          "Ao fortalecimento dos senhores locais",
+          "Ao fim da agricultura",
+          "À criação dos computadores",
+          "Ao crescimento das indústrias"
+        ],
+        answer: 0,
+        exp: "Os senhores locais ganharam força e controlavam suas próprias terras."
+      },
+      {
+        theme: "O poder fragmentado",
+        q: "No feudalismo, a posse da terra era importante porque:",
+        options: [
+          "A terra era a principal fonte de riqueza e poder",
+          "A terra não tinha valor econômico",
+          "Só servia para lazer",
+          "Era usada apenas para construir escolas"
+        ],
+        answer: 0,
+        exp: "A economia feudal era principalmente agrícola; por isso, possuir terra significava ter riqueza e poder."
+      },
+
+      {
+        theme: "Como os feudos se organizavam",
+        q: "O feudo era principalmente:",
+        options: [
+          "Uma grande cidade comercial moderna",
+          "Uma propriedade rural controlada por um senhor feudal",
+          "Uma fábrica medieval",
+          "Um país democrático"
+        ],
+        answer: 1,
+        exp: "O feudo era uma unidade rural, econômica, social e política da Idade Média."
+      },
+      {
+        theme: "Como os feudos se organizavam",
+        q: "A economia dos feudos era baseada principalmente em:",
+        options: [
+          "Indústria pesada",
+          "Agricultura",
+          "Comércio digital",
+          "Exploração espacial"
+        ],
+        answer: 1,
+        exp: "A produção agrícola era a base da economia feudal."
+      },
+      {
+        theme: "Como os feudos se organizavam",
+        q: "Quem trabalhava nas terras do senhor feudal e pagava obrigações?",
+        options: [
+          "Os servos",
+          "Os reis estrangeiros",
+          "Os cavaleiros romanos",
+          "Os industriais"
+        ],
+        answer: 0,
+        exp: "Os servos trabalhavam nas terras e deviam obrigações ao senhor feudal."
+      },
+      {
+        theme: "Como os feudos se organizavam",
+        q: "Uma característica comum dos feudos era a autossuficiência. Isso quer dizer que:",
+        options: [
+          "O feudo tentava produzir quase tudo de que precisava",
+          "O feudo dependia apenas de importações",
+          "O feudo não produzia alimentos",
+          "O feudo era uma capital comercial"
+        ],
+        answer: 0,
+        exp: "Muitos feudos buscavam produzir alimentos, ferramentas e outros itens necessários à sobrevivência."
+      },
+      {
+        theme: "Como os feudos se organizavam",
+        q: "A sociedade feudal era geralmente dividida em:",
+        options: [
+          "Empresários, operários e banqueiros",
+          "Clero, nobreza e servos",
+          "Presidentes, ministros e deputados",
+          "Navegadores, cientistas e artistas"
+        ],
+        answer: 1,
+        exp: "Os três grupos principais eram clero, nobreza e servos."
+      },
+      {
+        theme: "Como os feudos se organizavam",
+        q: "O clero era o grupo ligado:",
+        options: [
+          "À religião",
+          "À indústria",
+          "Ao comércio marítimo",
+          "À exploração de minas modernas"
+        ],
+        answer: 0,
+        exp: "O clero era formado por membros da Igreja."
+      },
+      {
+        theme: "Como os feudos se organizavam",
+        q: "A nobreza feudal era formada principalmente por:",
+        options: [
+          "Senhores, cavaleiros e guerreiros",
+          "Servos e escravizados",
+          "Operários urbanos",
+          "Professores universitários modernos"
+        ],
+        answer: 0,
+        exp: "A nobreza estava ligada ao controle da terra e à guerra."
+      },
+      {
+        theme: "Como os feudos se organizavam",
+        q: "A corveia era:",
+        options: [
+          "Trabalho obrigatório do servo nas terras do senhor",
+          "Uma festa religiosa",
+          "Um imposto pago em moedas de ouro ao rei",
+          "Um tipo de castelo"
+        ],
+        answer: 0,
+        exp: "A corveia era uma obrigação de trabalho gratuito nas terras do senhor feudal."
+      },
+      {
+        theme: "Como os feudos se organizavam",
+        q: "A talha era uma obrigação em que o servo:",
+        options: [
+          "Entregava parte da produção ao senhor",
+          "Escolhia o rei",
+          "Recebia salário fixo",
+          "Comprava máquinas agrícolas"
+        ],
+        answer: 0,
+        exp: "Na talha, o servo entregava parte do que produzia ao senhor feudal."
+      },
+      {
+        theme: "Como os feudos se organizavam",
+        q: "As banalidades eram pagamentos pelo uso de:",
+        options: [
+          "Equipamentos e instalações do senhor, como moinho e forno",
+          "Escolas públicas",
+          "Estradas industriais",
+          "Computadores do castelo"
+        ],
+        answer: 0,
+        exp: "Os servos pagavam para usar estruturas pertencentes ao senhor feudal."
+      },
+      {
+        theme: "Como os feudos se organizavam",
+        q: "A reserva senhorial era:",
+        options: [
+          "A parte da terra usada diretamente pelo senhor feudal",
+          "A parte da cidade dos comerciantes",
+          "O local onde o rei fazia eleições",
+          "A terra exclusiva dos servos livres"
+        ],
+        answer: 0,
+        exp: "A reserva senhorial era a área cuja produção ficava para o senhor."
+      },
+      {
+        theme: "Como os feudos se organizavam",
+        q: "O manso servil era:",
+        options: [
+          "A parte das terras usada pelos servos para produzir",
+          "O castelo do rei",
+          "A igreja da cidade moderna",
+          "O local de comércio dos navegadores"
+        ],
+        answer: 0,
+        exp: "O manso servil era a área cultivada pelos servos, que também pagavam obrigações."
+      },
+      {
+        theme: "Como os feudos se organizavam",
+        q: "O feudo era uma unidade importante porque reunia:",
+        options: [
+          "Terra, produção, proteção e relações de dependência",
+          "Somente comércio exterior",
+          "Apenas atividades industriais",
+          "Somente atividades políticas modernas"
+        ],
+        answer: 0,
+        exp: "O feudo era ao mesmo tempo espaço de moradia, produção, proteção e domínio senhorial."
+      },
+
+      {
+        theme: "A Magna Carta",
+        q: "A Magna Carta foi assinada na Inglaterra em:",
+        options: [
+          "1215",
+          "1500",
+          "1789",
+          "1888"
+        ],
+        answer: 0,
+        exp: "A Magna Carta foi assinada em 1215."
+      },
+      {
+        theme: "A Magna Carta",
+        q: "O rei inglês associado à assinatura da Magna Carta foi:",
+        options: [
+          "João Sem Terra",
+          "Davi",
+          "Carlos Magno",
+          "Salomão"
+        ],
+        answer: 0,
+        exp: "João Sem Terra foi pressionado pelos nobres a aceitar a Magna Carta."
+      },
+      {
+        theme: "A Magna Carta",
+        q: "A Magna Carta é importante porque:",
+        options: [
+          "Limitou o poder do rei",
+          "Acabou com todos os impostos",
+          "Criou a internet",
+          "Fundou o Império Romano"
+        ],
+        answer: 0,
+        exp: "Ela estabeleceu limites ao poder real e fortaleceu a ideia de que o rei também deveria obedecer a leis."
+      },
+      {
+        theme: "A Magna Carta",
+        q: "Quem pressionou o rei João Sem Terra a aceitar a Magna Carta?",
+        options: [
+          "Os barões e nobres ingleses",
+          "Os escravizados africanos",
+          "Os imperadores chineses",
+          "Os comerciantes digitais"
+        ],
+        answer: 0,
+        exp: "Os nobres ingleses estavam insatisfeitos com abusos e impostos do rei."
+      },
+      {
+        theme: "A Magna Carta",
+        q: "A Magna Carta não criou uma democracia moderna, mas foi importante porque:",
+        options: [
+          "Abriu caminho para a limitação do poder dos governantes",
+          "Eliminou a monarquia imediatamente",
+          "Deu voto a todos os camponeses",
+          "Acabou com o feudalismo no mesmo ano"
+        ],
+        answer: 0,
+        exp: "A Magna Carta foi um marco inicial na ideia de governo limitado por leis."
+      },
+      {
+        theme: "A Magna Carta",
+        q: "Uma ideia associada à Magna Carta é:",
+        options: [
+          "Ninguém, nem mesmo o rei, deve estar acima da lei",
+          "O rei pode fazer tudo que quiser",
+          "Somente os servos devem obedecer às leis",
+          "A lei não se aplica aos nobres"
+        ],
+        answer: 0,
+        exp: "A Magna Carta reforçou o princípio de que o poder do rei deveria ter limites."
+      },
+      {
+        theme: "A Magna Carta",
+        q: "A Magna Carta surgiu em um contexto de conflito entre:",
+        options: [
+          "O rei e parte da nobreza inglesa",
+          "Hebreus e egípcios",
+          "Gregos e persas",
+          "Operários e fábricas"
+        ],
+        answer: 0,
+        exp: "Ela foi resultado de tensões entre o rei João Sem Terra e os barões ingleses."
+      },
+      {
+        theme: "A Magna Carta",
+        q: "Qual das alternativas representa melhor uma consequência histórica da Magna Carta?",
+        options: [
+          "Fortaleceu a ideia de direitos e limites ao poder real",
+          "Criou a primeira república brasileira",
+          "Transformou todos os servos em reis",
+          "Eliminou a religião da Europa"
+        ],
+        answer: 0,
+        exp: "Ela é lembrada como um marco na limitação do poder monárquico."
+      },
+      {
+        theme: "A Magna Carta",
+        q: "A Magna Carta beneficiava inicialmente principalmente:",
+        options: [
+          "Os nobres ingleses",
+          "Todos os trabalhadores modernos",
+          "Os povos indígenas da América",
+          "Os operários das fábricas"
+        ],
+        answer: 0,
+        exp: "No início, os principais beneficiados eram os nobres, não toda a população."
+      },
+      {
+        theme: "A Magna Carta",
+        q: "A Magna Carta estava relacionada a qual país?",
+        options: [
+          "Inglaterra",
+          "Egito",
+          "Pérsia",
+          "China"
+        ],
+        answer: 0,
+        exp: "A Magna Carta é um documento da história política inglesa."
+      },
+      {
+        theme: "A Magna Carta",
+        q: "O principal problema combatido pela Magna Carta era:",
+        options: [
+          "O abuso do poder real",
+          "A falta de pirâmides",
+          "A ausência de agricultura",
+          "A criação de escolas modernas"
+        ],
+        answer: 0,
+        exp: "Os nobres queriam limitar abusos do rei, especialmente cobranças e decisões arbitrárias."
+      },
+      {
+        theme: "A Magna Carta",
+        q: "A Magna Carta pode ser ligada à ideia de:",
+        options: [
+          "Governo submetido a leis",
+          "Poder absoluto sem limites",
+          "Fim da escrita",
+          "Domínio dos faraós"
+        ],
+        answer: 0,
+        exp: "Ela ajudou a consolidar a ideia de que o governante também deve respeitar regras."
+      },
+
+      {
+        theme: "A história do povo Hebreu",
+        q: "Uma das principais características religiosas dos hebreus foi:",
+        options: [
+          "O monoteísmo",
+          "O politeísmo grego",
+          "A adoração aos faraós",
+          "A crença em vários deuses romanos"
+        ],
+        answer: 0,
+        exp: "Os hebreus se destacaram pela crença em um único Deus."
+      },
+      {
+        theme: "A história do povo Hebreu",
+        q: "Monoteísmo significa:",
+        options: [
+          "Crença em um único Deus",
+          "Crença em muitos deuses",
+          "Ausência de religião",
+          "Culto apenas aos reis"
+        ],
+        answer: 0,
+        exp: "Monoteísmo é a crença em um só Deus."
+      },
+      {
+        theme: "A história do povo Hebreu",
+        q: "Segundo a tradição hebraica, Abraão é lembrado como:",
+        options: [
+          "Um patriarca importante do povo hebreu",
+          "Um faraó egípcio",
+          "Um imperador romano",
+          "Um guerreiro medieval inglês"
+        ],
+        answer: 0,
+        exp: "Abraão é considerado um dos patriarcas do povo hebreu."
+      },
+      {
+        theme: "A história do povo Hebreu",
+        q: "A região de Canaã era conhecida pelos hebreus como:",
+        options: [
+          "Terra Prometida",
+          "Terra dos faraós",
+          "Império Romano",
+          "Cidade de Atenas"
+        ],
+        answer: 0,
+        exp: "Canaã é tradicionalmente associada à Terra Prometida dos hebreus."
+      },
+      {
+        theme: "A história do povo Hebreu",
+        q: "O Êxodo está relacionado:",
+        options: [
+          "À saída dos hebreus do Egito",
+          "À assinatura da Magna Carta",
+          "À criação dos feudos",
+          "À construção dos castelos ingleses"
+        ],
+        answer: 0,
+        exp: "O Êxodo é a narrativa da saída dos hebreus do Egito, liderados por Moisés."
+      },
+      {
+        theme: "A história do povo Hebreu",
+        q: "Moisés é associado principalmente:",
+        options: [
+          "À liderança dos hebreus na saída do Egito",
+          "À assinatura da Magna Carta",
+          "Ao comando dos senhores feudais",
+          "À invenção da imprensa"
+        ],
+        answer: 0,
+        exp: "Moisés é lembrado como líder dos hebreus no Êxodo."
+      },
+      {
+        theme: "A história do povo Hebreu",
+        q: "Os Dez Mandamentos são associados à tradição:",
+        options: [
+          "Hebraica",
+          "Feudal inglesa",
+          "Industrial moderna",
+          "Romana republicana"
+        ],
+        answer: 0,
+        exp: "Os Dez Mandamentos fazem parte da tradição religiosa hebraica."
+      },
+      {
+        theme: "A história do povo Hebreu",
+        q: "Entre os reis hebreus, são frequentemente lembrados:",
+        options: [
+          "Saul, Davi e Salomão",
+          "João Sem Terra, Henrique e Ricardo",
+          "César, Nero e Augusto",
+          "Péricles, Platão e Sócrates"
+        ],
+        answer: 0,
+        exp: "Saul, Davi e Salomão são reis importantes da tradição hebraica."
+      },
+      {
+        theme: "A história do povo Hebreu",
+        q: "O rei Davi é tradicionalmente associado:",
+        options: [
+          "Ao fortalecimento do reino hebreu",
+          "À criação da Magna Carta",
+          "À organização dos feudos",
+          "À Revolução Industrial"
+        ],
+        answer: 0,
+        exp: "Davi é lembrado como um rei importante na consolidação do reino hebreu."
+      },
+      {
+        theme: "A história do povo Hebreu",
+        q: "Salomão ficou conhecido, entre outros aspectos, por:",
+        options: [
+          "Sua sabedoria e pela construção do Templo de Jerusalém",
+          "Criar o feudalismo europeu",
+          "Assinar a Magna Carta",
+          "Descobrir a América"
+        ],
+        answer: 0,
+        exp: "Salomão é associado à sabedoria e ao Templo de Jerusalém."
+      },
+      {
+        theme: "A história do povo Hebreu",
+        q: "Após o reinado de Salomão, o reino hebreu foi dividido em:",
+        options: [
+          "Israel e Judá",
+          "Roma e Atenas",
+          "Egito e Babilônia",
+          "Inglaterra e França"
+        ],
+        answer: 0,
+        exp: "A tradição histórica aponta a divisão em Reino de Israel e Reino de Judá."
+      },
+      {
+        theme: "A história do povo Hebreu",
+        q: "A diáspora hebraica significa:",
+        options: [
+          "A dispersão dos hebreus por diferentes regiões",
+          "A criação de um feudo",
+          "A assinatura de um documento inglês",
+          "A eleição de um rei medieval"
+        ],
+        answer: 0,
+        exp: "Diáspora é a dispersão de um povo para fora de sua terra de origem."
+      },
+      {
+        theme: "A história do povo Hebreu",
+        q: "Os hebreus são importantes para a história porque:",
+        options: [
+          "Sua tradição religiosa influenciou o judaísmo, o cristianismo e o islamismo",
+          "Inventaram os castelos feudais",
+          "Criaram a Magna Carta",
+          "Organizaram a sociedade medieval europeia"
+        ],
+        answer: 0,
+        exp: "A tradição hebraica teve forte influência sobre grandes religiões monoteístas."
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let xp = 0;
+    let lives = 5;
+    let streak = 0;
+    let answered = false;
+    let wrongAnswers = [];
+    let quiz = [];
+    let currentOptions = [];
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const themeEl = document.getElementById("theme");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const livesEl = document.getElementById("lives");
+    const streakEl = document.getElementById("streak");
+    const xpEl = document.getElementById("xp");
+    const progressEl = document.getElementById("progress");
+
+    function shuffleArray(array) {
+      const shuffled = [...array];
+
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      return shuffled;
+    }
+
+    function startGame() {
+      quiz = shuffleArray(questions);
+      current = 0;
+      score = 0;
+      xp = 0;
+      lives = 5;
+      streak = 0;
+      answered = false;
+      wrongAnswers = [];
+
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+
+      updateStats();
+      loadQuestion();
+    }
+
+    function restartGame() {
+      startGame();
+    }
+
+    function updateStats() {
+      livesEl.textContent = lives;
+      streakEl.textContent = streak;
+      xpEl.textContent = xp;
+      progressEl.style.width = `${(current / quiz.length) * 100}%`;
+    }
+
+    function loadQuestion() {
+      answered = false;
+      nextBtn.disabled = true;
+      feedbackEl.className = "feedback";
+      feedbackEl.style.display = "none";
+      feedbackEl.innerHTML = "";
+
+      const item = quiz[current];
+
+      themeEl.textContent = `${item.theme} · Questão ${current + 1} de ${quiz.length}`;
+      questionEl.textContent = item.q;
+      optionsEl.innerHTML = "";
+
+      currentOptions = item.options.map((text, originalIndex) => ({
+        text,
+        originalIndex
+      }));
+
+      currentOptions = shuffleArray(currentOptions);
+
+      currentOptions.forEach((optionObj) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = optionObj.text;
+
+        btn.onclick = () => selectOption(optionObj.originalIndex);
+
+        optionsEl.appendChild(btn);
+      });
+
+      updateStats();
+    }
+
+    function selectOption(selectedOriginalIndex) {
+      if (answered) return;
+
+      answered = true;
+
+      const item = quiz[current];
+      const optionButtons = document.querySelectorAll(".option");
+
+      optionButtons.forEach((button, displayIndex) => {
+        button.disabled = true;
+
+        const optionOriginalIndex = currentOptions[displayIndex].originalIndex;
+
+        if (optionOriginalIndex === item.answer) {
+          button.classList.add("correct");
+        }
+
+        if (
+          optionOriginalIndex === selectedOriginalIndex &&
+          selectedOriginalIndex !== item.answer
+        ) {
+          button.classList.add("wrong");
+        }
+      });
+
+      const selectedText = item.options[selectedOriginalIndex];
+      const correctText = item.options[item.answer];
+
+      if (selectedOriginalIndex === item.answer) {
+        score++;
+        streak++;
+        xp += 10 + Math.min(streak * 2, 10);
+
+        feedbackEl.className = "feedback ok";
+        feedbackEl.style.display = "block";
+        feedbackEl.innerHTML = `
+          <strong>Correto!</strong><br>
+          ${item.exp}
+        `;
+      } else {
+        lives = Math.max(0, lives - 1);
+        streak = 0;
+
+        wrongAnswers.push({
+          question: item.q,
+          selected: selectedText,
+          correct: correctText,
+          explanation: item.exp,
+          theme: item.theme
+        });
+
+        feedbackEl.className = "feedback bad";
+        feedbackEl.style.display = "block";
+        feedbackEl.innerHTML = `
+          <strong>Resposta incorreta.</strong><br>
+          Correta: <strong>${correctText}</strong><br>
+          ${item.exp}
+        `;
+      }
+
+      nextBtn.disabled = false;
+      updateStats();
+    }
+
+    function nextQuestion() {
+      current++;
+
+      if (current >= quiz.length) {
+        showResult();
+      } else {
+        loadQuestion();
+      }
+    }
+
+    function showResult() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      progressEl.style.width = "100%";
+
+      const percent = Math.round((score / quiz.length) * 100);
+
+      document.getElementById("finalScore").innerHTML = `
+        Você acertou <strong>${score}</strong> de <strong>${quiz.length}</strong> questões.<br>
+        Aproveitamento: <strong>${percent}%</strong><br>
+        XP total: <strong>${xp}</strong>
+      `;
+
+      let message = "";
+
+      if (percent >= 90) {
+        message = "Excelente domínio dos temas. Está pronto para uma prova difícil.";
+      } else if (percent >= 75) {
+        message = "Bom resultado. Revise os erros para chegar mais seguro na prova.";
+      } else if (percent >= 60) {
+        message = "Resultado mediano. Precisa revisar os conceitos principais.";
+      } else {
+        message = "Precisa estudar novamente os quatro temas antes da prova.";
+      }
+
+      document.getElementById("finalMessage").textContent = message;
+
+      const reviewEl = document.getElementById("review");
+      reviewEl.innerHTML = "";
+
+      if (wrongAnswers.length > 0) {
+        const title = document.createElement("h2");
+        title.textContent = "Revisão dos erros";
+        reviewEl.appendChild(title);
+
+        wrongAnswers.forEach((item, index) => {
+          const div = document.createElement("div");
+          div.className = "review-item";
+          div.innerHTML = `
+            <div class="small"><strong>${index + 1}. ${item.theme}</strong></div>
+            <p><strong>Pergunta:</strong> ${item.question}</p>
+            <p><strong>Sua resposta:</strong> ${item.selected}</p>
+            <p><strong>Resposta correta:</strong> ${item.correct}</p>
+            <p><strong>Explicação:</strong> ${item.explanation}</p>
+          `;
+          reviewEl.appendChild(div);
+        });
+      } else {
+        reviewEl.innerHTML = "<h2>Nenhum erro. Resultado perfeito.</h2>";
+      }
+    }
+  </script>
+</body>
+</html>
